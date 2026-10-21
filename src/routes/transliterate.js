@@ -34,13 +34,17 @@ router.post('/', async (req, res) => {
   }
   try {
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+    // Haiku 5.5 thinks by default: thinking counts toward max_tokens, and the
+    // reply can lead with a thinking block, so find the answer by type.
     const response = await client.messages.create({
-      model: 'claude-haiku-4-5-20251001',
-      max_tokens: 256,
+      model: 'claude-haiku-5-5',
+      max_tokens: 1024,
+      output_config: { effort: 'low' },
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: text.trim() }],
     });
-    const raw = response && response.content && response.content[0] && response.content[0].text;
+    const textBlock = response && response.content && response.content.find((b) => b.type === 'text');
+    const raw = textBlock && textBlock.text;
     const options = parseOptions(raw);
     if (!options || options.length === 0) {
       console.error('POST /api/transliterate: could not parse model output:', raw);

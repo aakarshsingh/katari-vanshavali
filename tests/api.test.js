@@ -4,14 +4,15 @@ process.env.ANTHROPIC_API_KEY = 'test-key'; // transliterate route requires it
 process.env.JWT_SECRET = 'test-secret';
 
 jest.mock('../src/db/client', () => require('./helpers/db-mock').createDbMock());
+// Haiku 5.5 thinks by default, so a reply can lead with an (empty) thinking block.
+const mockCreate = jest.fn().mockResolvedValue({
+  content: [
+    { type: 'thinking', thinking: '', signature: 'sig' },
+    { type: 'text', text: '["राम","रम","रां"]' },
+  ],
+});
 jest.mock('@anthropic-ai/sdk', () => {
-  return jest.fn().mockImplementation(() => ({
-    messages: {
-      create: jest.fn().mockResolvedValue({
-        content: [{ text: '["राम","रम","रां"]' }],
-      }),
-    },
-  }));
+  return jest.fn().mockImplementation(() => ({ messages: { create: mockCreate } }));
 });
 
 const pool = require('../src/db/client');
@@ -162,7 +163,8 @@ describe('POST /api/transliterate', () => {
   it('returns 200 with options array', async () => {
     const res = await request(app).post('/api/transliterate').send({ text: 'Ram' });
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.options)).toBe(true);
+    expect(res.body.options).toEqual(['राम', 'रम', 'रां']);
+    expect(mockCreate).toHaveBeenLastCalledWith(expect.objectContaining({ model: 'claude-haiku-5-5' }));
   });
 
   it('returns 400 when text is empty', async () => {

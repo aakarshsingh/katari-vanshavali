@@ -90,3 +90,5 @@ const api = {
     return apiFetch('/api/changes/applied');
   },
 };
+
+window.api = api;
