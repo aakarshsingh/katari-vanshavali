@@ -7,3 +7,6 @@ docs/seed.json
 
 # Local export smoke-test artifacts (may contain real names)
 export-smoke-out/
+
+# Local-only workflow state (Architect-Typist) — never committed
+.state/
