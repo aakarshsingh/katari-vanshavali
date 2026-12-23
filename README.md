@@ -114,7 +114,8 @@ The database is mocked, so no live DB is needed. Suites cover the layout algorit
 
 1. Go to [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub repo**
 2. Select `aakarshsingh/katari-vanshavali`
-3. Railway detects Node.js automatically; `railway.toml` sets the start command
+3. Railway detects Node.js automatically
+4. In the service **Settings**, set the start command to `npm run migrate && npm start`, set the healthcheck path to `/health`, and turn on **Wait for CI**
 
 ### 2. Add PostgreSQL
 
@@ -212,8 +213,8 @@ Visit the app URL in a browser — the family tree should render immediately.
 ├── docs/
 │   ├── vanshavali.pdf         # Source family tree (gitignored if private)
 │   └── seed.json.example      # Shape reference for seed data
-├── .env.example
-└── railway.toml               # Railway deploy config
+├── .github/                   # CI, CodeQL, dependency review, Dependabot
+└── .env.example
 ```
 
 ## Data Model
