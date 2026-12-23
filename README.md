@@ -43,7 +43,7 @@ An unlinked admin console at **`/admin`** (its own page; not referenced from the
 | Backend | Node.js + Express |
 | Database | PostgreSQL (via `pg`); `pg-mem` for the local in-memory dev DB |
 | Auth | `jsonwebtoken` (httpOnly cookie via `cookie-parser`) + `bcryptjs` |
-| AI | Claude API (`@anthropic-ai/sdk`) — transliteration + PDF extraction |
+| AI | Claude API (`@anthropic-ai/sdk`) — transliteration |
 | Frontend | Vanilla JS + SVG (no framework, no bundler) |
 | Icons | Lucide (CDN) |
 | Export | jsPDF 2.5.1 + canvg 3.0.10 (self-hosted under `public/vendor/`) |
@@ -54,9 +54,9 @@ An unlinked admin console at **`/admin`** (its own page; not referenced from the
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20+
 - PostgreSQL 14+ running locally (or a Railway PostgreSQL URL) — **not needed for `npm run dev:mock`**
-- An Anthropic API key (for transliteration and PDF seeding)
+- An Anthropic API key (for transliteration)
 
 ### Setup
 
@@ -99,17 +99,6 @@ For quick local work there is an in-memory database (`pg-mem`) seeded from `docs
 npm run dev:mock
 # → http://localhost:3000 (in-memory DB)
 ```
-
-### Seeding from the family PDF
-
-If you have a scanned family tree PDF at `docs/vanshavali.pdf`, extract it with Claude Vision and load it into the database:
-
-```bash
-npm run seed:pdf   # reads docs/vanshavali.pdf → writes docs/seed.json
-npm run seed       # inserts seed.json into PostgreSQL
-```
-
-`docs/seed.json` is committed and used for auto-seeding on first boot. `docs/seed.json.example` shows the expected shape if you want to replace it with your own data.
 
 ### Tests
 
@@ -191,7 +180,6 @@ Visit the app URL in a browser — the family tree should render immediately.
 │       ├── lineage.js         # GET/PUT /api/lineage (atomic ancestor-chain reconcile)
 │       └── transliterate.js  # POST /api/transliterate (Claude Haiku)
 ├── scripts/
-│   ├── seed-pdf.js            # Claude Vision PDF → seed.json extractor
 │   └── dev-mock.js            # In-memory pg-mem server (npm run dev:mock)
 ├── public/
 │   ├── index.html
