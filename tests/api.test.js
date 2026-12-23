@@ -191,3 +191,29 @@ describe('POST /api/transliterate', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('error handler', () => {
+  let logSpy;
+  beforeEach(() => { logSpy = jest.spyOn(console, 'error').mockImplementation(() => {}); });
+  afterEach(() => logSpy.mockRestore());
+  const logged = () => require('util').inspect(logSpy.mock.calls, { depth: null });
+
+  // Parser errors carry the raw body, and their message can quote part of it.
+  it('returns a JSON 400 for malformed JSON without logging the body', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"username":"admin","password":hunter2pw}');
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Invalid request' });
+    expect(logged()).toContain('entity.parse.failed');
+    expect(logged()).not.toContain('hunter2');
+  });
+
+  it('returns a generic JSON 500 and logs the stack for unexpected errors', async () => {
+    const res = await request(app).patch('/api/tree').send({ title_en: 123 });
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: 'Internal server error' });
+    expect(logged()).toContain('TypeError');
+  });
+});
