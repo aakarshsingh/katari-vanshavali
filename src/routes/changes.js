@@ -6,7 +6,7 @@ const { requireUUID } = require('../middleware/validate');
 const { applyChange, withTransaction } = require('../services/mutations');
 const { recordPending, recordApplied, summarize } = require('../services/changelog');
 const { pickPublicFields } = require('../lib/public-fields');
-const { serializePerson } = require('../serializers/person');
+const { serializePerson, ALWAYS_PRIVATE } = require('../serializers/person');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_OPS = ['create', 'update', 'delete'];
@@ -162,8 +162,8 @@ function hiddenYearKeys(flat, { showYearsDeceased, showBirthYearLiving }) {
 }
 
 // Build the PUBLIC summary for one resolved row: always carries a name identity,
-// and never leaks a hidden year (create/delete run through the serializer; an
-// update's diff has hidden year keys stripped by life-status).
+// and never leaks a private field or hidden year (create/delete run through the
+// serializer; an update's diff has the same keys stripped here).
 function publicSummary(r, yearOpts) {
   const before = r.before_snapshot;
   const after = r.after_snapshot;
@@ -182,7 +182,7 @@ function publicSummary(r, yearOpts) {
   // update: before/after are flat person rows; gate the changed-field diff.
   const flat = after || before || {};
   const changed = { ...(summary.changed || {}) };
-  for (const k of hiddenYearKeys(flat, yearOpts)) delete changed[k];
+  for (const k of [...ALWAYS_PRIVATE, ...hiddenYearKeys(flat, yearOpts)]) delete changed[k];
   return { type: 'update', changed, identity: identityOf(flat) };
 }
 

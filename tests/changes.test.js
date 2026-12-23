@@ -356,6 +356,23 @@ describe('changes routes', () => {
     expect(res.body[0].summary.identity).toMatchObject({ name_en: 'Raman' });
   });
 
+  test('GET /api/changes/applied → never exposes private fields in an update diff', async () => {
+    pool.query
+      .mockResolvedValueOnce({ rows: [{ show_years_deceased: true, show_birth_year_living: true }] }) // toggles on
+      .mockResolvedValueOnce({
+        rows: [{
+          id: 'c3', op_type: 'update', entity: 'person', target_id: PID,
+          before_snapshot: { name_en: 'Ram', notes: 'old note', death_year_hidden: false, spouse_death_year_hidden: false },
+          after_snapshot: { name_en: 'Raman', notes: 'new note', death_year_hidden: true, spouse_death_year_hidden: true },
+          status: 'applied', resolved_at: '2026-01-03',
+        }],
+      });
+    const res = await request(app).get('/api/changes/applied');
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body[0].summary.changed)).toEqual(['name_en']);
+    expect(JSON.stringify(res.body)).not.toContain('note');
+  });
+
   test('GET /api/changes/mine → 400 without token, rows with token', async () => {
     const noToken = await request(app).get('/api/changes/mine');
     expect(noToken.status).toBe(400);
