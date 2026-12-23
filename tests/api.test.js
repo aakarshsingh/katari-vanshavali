@@ -159,6 +159,18 @@ describe('DELETE /api/relationships/:id', () => {
   });
 });
 
+// The browser sends DELETE with no body, and Express 5 leaves req.body undefined then.
+describe('bodyless DELETE with moderation on', () => {
+  it.each(['persons', 'relationships'])('queues a public delete of %s', async (resource) => {
+    pool.query
+      .mockResolvedValueOnce(MOD_ON)
+      .mockResolvedValueOnce({ rows: [{ id: 'cr1' }] }); // recordPending
+    const res = await request(app).delete(`/api/${resource}/${PERSON.id}`);
+    expect(res.status).toBe(202);
+    expect(res.body).toEqual({ status: 'pending', id: 'cr1' });
+  });
+});
+
 describe('POST /api/transliterate', () => {
   it('returns 200 with options array', async () => {
     const res = await request(app).post('/api/transliterate').send({ text: 'Ram' });

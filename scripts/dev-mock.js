@@ -77,7 +77,13 @@ async function seedFromJson() {
   console.log('==========================================================');
   await runMigrations();
   await seedFromJson();
-  app.listen(PORT, () => console.log(`[dev:mock] running on http://localhost:${PORT}`));
+  app.listen(PORT, (err) => {
+    if (err) {
+      console.error('[dev:mock] failed to start:', err.message);
+      process.exit(1);
+    }
+    console.log(`[dev:mock] running on http://localhost:${PORT}`);
+  });
 })().catch((err) => {
   console.error('[dev:mock] failed to start:', err.message);
   process.exit(1);

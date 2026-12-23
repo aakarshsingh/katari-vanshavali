@@ -5,7 +5,7 @@
 // pg-mem implements few native Postgres functions, so we shim the ones our
 // schema/queries rely on (gen_random_uuid, the pgcrypto extension, btrim).
 const { newDb, DataType } = require('pg-mem');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID } = require('crypto');
 
 let pool;
 
@@ -20,7 +20,7 @@ function createMockPool() {
     // impure → pg-mem must call this per row (otherwise one UUID is reused and
     // every insert collides on the primary key).
     impure: true,
-    implementation: () => uuidv4(),
+    implementation: () => randomUUID(),
   });
 
   // btrim(text) — used by the title-normalisation migration.

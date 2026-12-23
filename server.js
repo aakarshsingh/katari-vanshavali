@@ -17,6 +17,11 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+// Express 5 leaves req.body undefined when a request has no body (e.g. DELETE).
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 app.use(cookieParser());
 app.use(attachAdmin); // sets req.admin (or null) for every request before routers
 app.use(express.static(path.join(__dirname, 'public')));
@@ -37,7 +42,11 @@ app.use('/api/transliterate', transliterateRouter);
 async function start() {
   try {
     await runMigrations();
-    app.listen(PORT, () => {
+    app.listen(PORT, (err) => {
+      if (err) { // Express 5 reports listen failures here instead of throwing
+        console.error('Failed to start server:', err.message);
+        process.exit(1);
+      }
       console.log(`Server running on port ${PORT}`);
     });
   } catch (err) {

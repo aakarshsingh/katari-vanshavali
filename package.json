@@ -25,20 +25,18 @@
   },
   "homepage": "https://github.com/aakarshsingh/katari-vanshavali#readme",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.137.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
-    "dotenv": "^17.4.2",
-    "express": "^4.21.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
-    "pdf-parse": "^2.4.5",
-    "pg": "^8.13.0",
-    "uuid": "^9.0.0"
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "jest": "^29.7.0",
     "pg-mem": "^3.0.14",
-    "playwright": "^1.60.0",
-    "supertest": "^7.0.0"
+    "playwright": "^1.66.1",
+    "supertest": "^7.3.2"
   }
 }
