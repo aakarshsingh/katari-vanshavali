@@ -174,3 +174,12 @@ Some details of the Katari family are written into the code:
 - **The ancestor where the main tree begins** is matched by name. Search for `FOCAL_NAME` in `src/routes/lineage.js`, then for the same name under `public/js/`.
 - **The caption and suggested ancestors** for the strip are `ANCESTOR_ERA_CAPTION` in `public/js/tree-render.js` and the default lineage in `public/js/admin/admin-app.js`.
 - **The default title**, "Katari Lineage", is in several files under `src/` and `public/`. Search for it by name.
+
+## License
+
+The code is available under the [MIT License](LICENSE). The license does not cover the family names, dates and other family content shown in the live tree.
+
+Bundled third-party files keep their own licenses:
+
+- **Fonts:** Noto Sans Devanagari and Tiro Devanagari Hindi, under the SIL Open Font License 1.1 (texts in `public/fonts/`)
+- **Libraries:** jsPDF and canvg, under the MIT License (texts in `public/vendor/`)
