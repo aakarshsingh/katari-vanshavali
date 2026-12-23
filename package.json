@@ -1,7 +1,7 @@
 {
   "name": "katari-vanshavali",
   "version": "1.0.0",
-  "description": "",
+  "description": "Bilingual (English/Hindi) family tree in the style of a traditional Indian vamshavali, with moderated edits and print-ready export",
   "main": "server.js",
   "directories": {
     "doc": "docs"
@@ -16,7 +16,17 @@
     "type": "git",
     "url": "git+https://github.com/aakarshsingh/katari-vanshavali.git"
   },
-  "keywords": [],
+  "keywords": [
+    "family-tree",
+    "genealogy",
+    "vanshavali",
+    "hindi",
+    "devanagari",
+    "transliteration",
+    "express",
+    "postgresql",
+    "svg"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
